@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Precios - SmartShop Argentina</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f5;color:#333}
+header{background:#1a1a2e;color:#fff;padding:16px 20px;text-align:center}
+header h1{font-size:1.4em;letter-spacing:1px}
+header p{font-size:.8em;opacity:.7;margin-top:4px}
+.controls{background:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:10}
+.controls input{flex:1;min-width:160px;padding:8px 12px;border:1px solid #ccc;border-radius:6px;font-size:.9em}
+.controls select{padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:.9em}
+.wrap{padding:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+th{background:#1a1a2e;color:#fff;padding:10px 8px;font-size:.8em;text-align:left}
+th.r,td.r{text-align:right}
+td{padding:9px 8px;font-size:.85em;border-bottom:1px solid #f0f0f0}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f9f9ff}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:.72em;font-weight:600;text-transform:uppercase}
+.apple{background:#f0f0f0;color:#333}.iphone{background:#000;color:#fff}
+.samsung{background:#1428a0;color:#fff}.motorola{background:#e4001b;color:#fff}
+.xiaomi{background:#ff6900;color:#fff}.oukitel{background:#2e7d32;color:#fff}
+.jbl{background:#f5a623;color:#000}.tablet{background:#6a1b9a;color:#fff}
+.empty{text-align:center;padding:40px;color:#999}
+footer{text-align:center;padding:16px;font-size:.75em;color:#888}
+</style>
+</head>
+<body>
+<header>
+  <h1>📱 SmartShop Argentina</h1>
+  <p>Lista de precios · Cotización $1.710</p>
+</header>
+<div class="controls">
+  <input type="text" id="buscar" placeholder="Buscar producto...">
+  <select id="cat">
+    <option value="">Todas las categorías</option>
+    <option value="apple">Apple</option>
+    <option value="iphone">iPhone</option>
+    <option value="samsung">Samsung</option>
+    <option value="motorola">Motorola</option>
+    <option value="xiaomi">Xiaomi</option>
+    <option value="oukitel">Oukitel</option>
+    <option value="jbl">JBL</option>
+    <option value="tablet">Tablet</option>
+  </select>
+</div>
+<div class="wrap">
+<table id="tabla">
+<thead><tr><th>#</th><th>Producto</th><th>Categoría</th><th class="r">Precio USD</th><th class="r">Precio ARS</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<div class="empty" id="empty" style="display:none">No se encontraron productos.</div>
+</div>
+<footer>SmartShop Argentina · Precios en ARS con IVA incluido · Sujeto a cambios sin previo aviso</footer>
+<script>
+function fmtARS(n){return"$ "+n.toLocaleString("es-AR")}
+function fmtUSD(n){return"u$s "+Math.round(n*1.20).toLocaleString("es-AR")}
+const P=[
+{n:"APPLE WATCH SERIE 11 46MM",u:440,a:901440,c:"apple"},
+{n:"CABLE ORIGINAL APPLE 60W TYPE C A LIGHTNING",u:20,a:40992,c:"apple"},
+{n:"CABLE ORIGINAL APPLE 60W TYPE C A TYPE C",u:20,a:40992,c:"apple"},
+{n:"CARGADOR 220V CABEZAL ORIGINAL APPLE 20W",u:35,a:71736,c:"apple"},
+{n:"CARGADOR PORTÁTIL XIAOMI 30.000 MAH 18W",u:46,a:94282,c:"xiaomi"},
+{n:"IPHONE 15 (128GB)",u:785,a:1608948,c:"iphone"},
+{n:"IPHONE 16 (128GB)",u:990,a:2028996,c:"iphone"},
+{n:"IPHONE 17 (256GB)",u:1100,a:2254200,c:"iphone"},
+{n:"IPHONE 17 PRO (256GB)",u:1400,a:2869200,c:"iphone"},
+{n:"IPHONE 17 PRO MAX (256GB)",u:1515,a:3104874,c:"iphone"},
+{n:"IPHONE 18 PRO (256GB)",u:1575,a:3227310,c:"iphone"},
+{n:"IPHONE 18 PRO MAX (256GB)",u:1800,a:3689640,c:"iphone"},
+{n:"MOTOROLA EDGE 60 FUSION 5G (8/256GB)",u:338,a:692741,c:"motorola"},
+{n:"MOTOROLA EDGE 70 FUSION 5G (8/256GB)",u:425,a:870870,c:"motorola"},
+{n:"MOTOROLA G05 (4/128GB)",u:155,a:317682,c:"motorola"},
+{n:"MOTOROLA G06 (4/128GB)",u:160,a:327936,c:"motorola"},
+{n:"MOTOROLA G06 (4/64GB)",u:120,a:245952,c:"motorola"},
+{n:"MOTOROLA G15 (4/128GB)",u:170,a:348444,c:"motorola"},
+{n:"MOTOROLA G15 (4/256GB)",u:196,a:401789,c:"motorola"},
+{n:"MOTOROLA G17 (4/256GB)",u:215,a:440514,c:"motorola"},
+{n:"MOTOROLA G24 (4/256GB)",u:200,a:409960,c:"motorola"},
+{n:"MOTOROLA G35 5G (4/256GB)",u:204,a:418159,c:"motorola"},
+{n:"MOTOROLA G56 5G (8/256GB)",u:271,a:555358,c:"motorola"},
+{n:"MOTOROLA G57 5G (8/256GB)",u:278,a:569692,c:"motorola"},
+{n:"MOTOROLA G86 POWER 5G (8/256GB)",u:340,a:696840,c:"motorola"},
+{n:"OUKITEL C18 PRO MAX (6+18/256GB)",u:176,a:360672,c:"oukitel"},
+{n:"SAMSUNG A06 (4/64GB)",u:152,a:311510,c:"samsung"},
+{n:"SAMSUNG A07 (4/128GB)",u:176,a:360672,c:"samsung"},
+{n:"SAMSUNG A07 (4/64GB)",u:163,a:334069,c:"samsung"},
+{n:"SAMSUNG A16 (4/128GB)",u:198,a:405762,c:"samsung"},
+{n:"SAMSUNG A17 (4/128GB)",u:209,a:428299,c:"samsung"},
+{n:"SAMSUNG A17 (8/256GB)",u:305,a:625086,c:"samsung"},
+{n:"SAMSUNG A17 5G (8/256GB)",u:336,a:688608,c:"samsung"},
+{n:"SAMSUNG A27 5G (8/256GB)",u:382,a:782935,c:"samsung"},
+{n:"SAMSUNG A37 5G (8/256GB)",u:430,a:881244,c:"samsung"},
+{n:"SAMSUNG A57 5G (8/256GB)",u:490,a:1004004,c:"samsung"},
+{n:"SAMSUNG S25 ULTRA 5G (12/512GB)",u:1199,a:2456570,c:"samsung"},
+{n:"SAMSUNG S25FE (8/256GB)",u:650,a:1332228,c:"samsung"},
+{n:"SAMSUNG S26 ULTRA 5G (12/512GB)",u:1385,a:2838918,c:"samsung"},
+{n:"XIAOMI POCO C71 (3/64GB)",u:135,a:276778,c:"xiaomi"},
+{n:"XIAOMI POCO C71 (4/128GB)",u:153,a:313611,c:"xiaomi"},
+{n:"XIAOMI POCO X8 PRO 5G (12/512GB)",u:500,a:1024900,c:"xiaomi"},
+{n:"XIAOMI REDMI 15C (4/128GB)",u:162,a:332028,c:"xiaomi"},
+{n:"XIAOMI REDMI 15C (4/256GB)",u:182,a:373028,c:"xiaomi"},
+{n:"XIAOMI REDMI 17 (6/256GB)",u:259,a:531032,c:"xiaomi"},
+{n:"XIAOMI REDMI A7 PRO (4/128GB)",u:158,a:323826,c:"xiaomi"},
+{n:"XIAOMI REDMI A7 PRO (4/64GB)",u:145,a:297221,c:"xiaomi"},
+{n:"XIAOMI REDMI NOTE 15 (8/256GB)",u:281,a:576103,c:"xiaomi"},
+{n:"XIAOMI REDMI NOTE 15 PRO (8/256GB)",u:340,a:696840,c:"xiaomi"},
+{n:"XIAOMI REDMI NOTE 15 PRO+ 5G (12/512GB)",u:485,a:994258,c:"xiaomi"},
+{n:"XIAOMI REDMI NOTE 17 (8/256GB)",u:291,a:596610,c:"xiaomi"},
+{n:"XIAOMI REDMI NOTE 17 PRO 5G (8/256GB)",u:405,a:830178,c:"xiaomi"},
+{n:"JBL FLIP 7",u:125,a:256225,c:"jbl"},
+{n:"TABLET BLACKVIEW LINK 2 8,68'' WIFI (4+8/128GB)",u:145,a:297220,c:"tablet"}
+];
+function render(){
+  const q=document.getElementById('buscar').value.toLowerCase();
+  const c=document.getElementById('cat').value;
+  const tb=document.getElementById('tbody');
+  tb.innerHTML='';let n=0;
+  P.forEach(p=>{
+    if((q&&!p.n.toLowerCase().includes(q))||(c&&p.c!==c))return;
+    n++;
+    tb.innerHTML+=`<tr><td>${n}</td><td>${p.n}</td><td><span class="badge ${p.c}">${p.c}</span></td><td class="r">${fmtUSD(p.u)}</td><td class="r">${fmtARS(p.a)}</td></tr>`;
+  });
+  document.getElementById('empty').style.display=n?'none':'block';
+  document.getElementById('tabla').style.display=n?'':'none';
+}
+document.getElementById('buscar').addEventListener('input',render);
+document.getElementById('cat').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
